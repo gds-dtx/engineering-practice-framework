@@ -22,17 +22,20 @@ This document sets out how we could do that: what we keep from CMMI, what we cha
 - **Copyright:** the CMMI model text belongs to ISACA. We can use its *concepts and structure* and cite it. We should not reproduce practice statements word for word without a license. Check with legal or procurement before we distribute the model widely.
 - **No official rating:** our adapted model gives us an *internal* view of maturity. It can't be used to claim a CMMI maturity level. If we ever need one (e.g., for government contracts), the model can be our stepping stone toward a formal appraisal.
 
-## 3. Maturity Levels, Reinterpreted for Teams
+## 3. Proposed Team Language for Levels 0–5
 
-| Level | CMMI name | What it looks like for a team |
-|---|---|---|
-| 1 | Initial | Work gets done, but how depends on who's doing it. Results vary; knowledge sits with individuals. |
-| 2 | Managed | The team has agreed ways of working, follows them consistently, and tracks its work. |
-| 3 | Defined | The team uses shared organizational standards and golden paths, adapts them on purpose, and contributes improvements back. |
-| 4 | Quantitatively Managed | The team sets targets using metrics (DORA, SLOs, cost) and can predict its delivery and reliability. |
-| 5 | Optimizing | The team runs improvement experiments, measures the effect, and the wins spread to other teams. |
+One proposal is including a Level 0 and five cumulative levels aligned with the progression in CMMI v3.0. In workshops and heatmaps, use the number and team label for each topic area. The final column shows how our internal self-assessment maps to [CMMI’s organisational maturity levels](https://cmmiinstitute.com/learning/appraisals/levels).
 
-**Note:** Levels 3 and above depend on the **organization** providing shared standards, platforms, and data. A team can't reach Level 3 alone. The model should therefore also track a small set of org-level enablers (see section 8).
+| Level | Team label | What the team can point to | CMMI v3.0 maturity level |
+|---|---|---|---|
+| 0 | Work incomplete | Essential work in this area is missing or regularly left unfinished. | Incomplete |
+| 1 | Individual know-how | Work gets done, but the approach and the outcome depend on who picks it up. | Initial |
+| 2 | Team routine | The team agrees how to do the work, follows that routine and tracks the result. | Managed |
+| 3 | Shared practice | The team uses a standard shared across the organisation, adapts it to its service and contributes improvements back. | Defined |
+| 4 | Predictable outcomes | The team uses past results to understand variation, forecast outcomes and act when a target is at risk. | Quantitatively Managed |
+| 5 | Continuous improvement | The team tests a change, measures its effect against past performance and shares what worked with other teams. | Optimizing |
+
+Levels 3–5 rely on shared standards, platforms and data. When a team identifies a gap in that support, record it alongside the rating so the relevant owner can act (section 8).
 
 ## 4. Mapping CMMI Practice Areas to Our Topic Areas
 
@@ -54,7 +57,7 @@ Each area uses the same short template:
 
 - **Intent:** one sentence on what the area is for
 - **Value:** why it matters to the team and the business
-- **Level descriptors:** 1–3 bullets per level (L1–L5), in plain team language
+- **Level descriptors:** 1–3 bullets per level (L0–L5), in plain team language
 - **Signals and evidence:** metrics or artifacts that support a rating, ideally pulled from tools we already use
 - **Overlay references:** where to go for detailed practice
 
@@ -62,6 +65,7 @@ Each area uses the same short template:
 
 | Level | Descriptor | Signals |
 |---|---|---|
+| 0 | The team has no working way to build and deploy a change to the target environment | Recent release attempts stop at build or deployment |
 | 1 | Builds and deploys are partly manual; releases are risky, infrequent events | Releases monthly or less often; deploys take a lot of manual work |
 | 2 | All code is in version control with peer review; CI runs on every change; deployment is scripted | CI pass rate is tracked; review is required on main |
 | 3 | Uses the org's standard pipeline and golden path; automated tests and security scans gate releases | Pipeline template in use; agreed definition of done |
@@ -72,7 +76,7 @@ Each area uses the same short template:
 
 - **Format:** a 60–90 minute facilitated workshop per team, run by a facilitator from outside the team.
 - **Inputs:** the team's metrics (pulled in beforehand where possible) and a short pre-read questionnaire.
-- **Scoring:** the team agrees a level for each topic area. Evidence supports the rating but doesn't need to be exhaustive.
+- **Scoring:** the team agrees a level for each topic area based on available evidence. If there is too little evidence to rate an area, mark it as not assessed.
 - **Outputs:** a heatmap of levels by area, plus **2–3 improvement goals** the team owns for the next cycle.
 - **Calibration:** facilitators compare ratings across teams periodically, so levels mean the same thing everywhere.
 - **Ground rule:** the model is for **improvement, not ranking teams or measuring individual performance**. If it's used to judge teams, ratings will be inflated and metrics gamed (Goodhart's law).
@@ -110,11 +114,10 @@ Each area uses the same short template:
 
 ## 10. Open Questions
 
-1. Should the model include **Level 0 (Incomplete)** as CMMI v3.0 does, or start at Level 1?
-2. Will we ever need a **formal CMMI appraisal** (e.g., for government work)? If so, we should keep a closer mapping to CMMI.
-3. Does the **people/culture** content stay inside Platform & DevEx, or become its own area?
-4. Which **2–3 teams** should pilot?
-5. Where will results live: a spreadsheet, an internal tool, or a dashboard?
+1. Will we ever need a **formal CMMI appraisal** (e.g., for government work)? If so, we should keep a closer mapping to CMMI.
+2. Does the **people/culture** content stay inside Platform & DevEx, or become its own area?
+3. Which **2–3 teams** should pilot?
+4. Where will results live: a spreadsheet, an internal tool, or a dashboard?
 
 ## References
 
