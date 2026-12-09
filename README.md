@@ -15,6 +15,8 @@ Work has begun on an engineering maturity model. Research and reference material
 
 A step-by-step self-assessment app, in [`assessment/`](assessment/). It reads [`maturity_model/WIP/maturity_model_v1.md`](maturity_model/WIP/maturity_model_v1.md) each time the page loads, so any edit to the model shows up on the next refresh. There is no build step.
 
+The app is styled with the [GOV.UK Design System](https://design-system.service.gov.uk/) (`govuk-frontend` 5.7.1 CSS, loaded from a CDN). It is hosted on github.io rather than gov.uk, so it leaves out the crown, the GOV.UK logotype and the GDS Transport font, and uses Arial.
+
 The app has three kinds of page, all within one page in the browser:
 
 1. **Start:** the intro, the team name and date, and an option to import a previous assessment.
@@ -23,7 +25,7 @@ The app has three kinds of page, all within one page in the browser:
 
 Where it runs:
 
-- **Live:** https://gds-dtx.github.io/engineering_practice_framework/assessment/ (GitHub Pages, deployed from `main`, `/ (root)`)
+- **Live:** https://gds-dtx.github.io/engineering-practice-framework/assessment/ (GitHub Pages, deployed from `main`, `/ (root)`)
 - **Locally:** run `python3 -m http.server 8000` from the repo root, then open http://localhost:8000/assessment/
 
 How the markdown must be structured for the app to pick it up:
@@ -33,3 +35,15 @@ How the markdown must be structured for the app to pick it up:
 - Lines written as `[note]: #` are treated as comments and hidden.
 
 Answers autosave in the browser. If you import a JSON file and the model has changed since it was exported, the app warns you. To point the tool at a new model version, change `MODEL_PATH` at the top of [`assessment/app.js`](assessment/app.js).
+
+## Licence
+
+This repository is published under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+You are encouraged to use and adapt these materials for your own government context.
+
+When reusing content:
+
+credit the original source by linking to this repository
+maintain all existing copyright notices and licence headers
+share improvements back via contribution
+ensure adaptations remain suitable for government use
