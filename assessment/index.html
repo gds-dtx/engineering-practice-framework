@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maturity Self-Assessment</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1 id="model-title">Engineering Maturity Model</h1>
+      <p class="muted">Self-assessment · built live from <code id="model-path"></code></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="banner" class="banner" hidden></div>
+
+    <section id="intro" class="intro"></section>
+
+    <section class="card meta no-print-border">
+      <label>Team <input id="team" type="text" placeholder="Team or service name"></label>
+      <label>Date <input id="date" type="date"></label>
+      <div class="actions no-print">
+        <button type="button" id="btn-export">Export JSON</button>
+        <label class="button">Import JSON <input id="file-import" type="file" accept="application/json,.json" hidden></label>
+        <button type="button" id="btn-print">Print / PDF</button>
+        <button type="button" id="btn-reset" class="danger">Clear</button>
+      </div>
+    </section>
+
+    <section class="results card" aria-labelledby="results-h">
+      <div class="results-head">
+        <h2 id="results-h">Maturity profile</h2>
+        <label class="toggle no-print"><input type="checkbox" id="toggle-verticals"> Show People / Process / Technology</label>
+      </div>
+      <div class="results-body">
+        <div class="chart-box"><canvas id="radar" role="img" aria-label="Radar chart of average maturity level per aspect"></canvas></div>
+        <div class="table-box">
+          <table id="score-table" class="score-table"></table>
+          <p class="muted small">Aspect average = mean of the assessed verticals only. A level 3 indicates good practice; set targets per aspect based on the service's needs.</p>
+        </div>
+      </div>
+    </section>
+
+    <form id="form" class="no-print" autocomplete="off"></form>
+  </main>
+</body>
+</html>
