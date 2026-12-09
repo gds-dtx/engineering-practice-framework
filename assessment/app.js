@@ -1,14 +1,20 @@
-// Engineering maturity self-assessment.
-// The form is built at load time from the markdown model, so editing the .md
-// (and pushing to GitHub Pages) updates this page with no build step.
+// Engineering maturity self-assessment (single-page app).
+// The pages are built at load time from the markdown model, so editing the .md
+// (and pushing to GitHub Pages) updates this app with no build step.
+//
+// Routes (hash-based, so GitHub Pages needs no server config):
+//   #/               start page: intro, team/date, import
+//   #/aspect/<slug>  one page per "## Aspect" in the markdown
+//   #/report         radar, score table, JSON download
 
 const MODEL_PATH = "../maturity_model/WIP/maturity_model_v1.md";
 const STORAGE_KEY = "maturity-assessment:" + MODEL_PATH;
 
-let model = null;      // { title, intro: [para], aspects: [{ name, verticals: [{ name, levels: [{level, name, desc, signals}] }] }] }
+let model = null;      // { title, intro: [para], aspects: [{ name, slug, verticals: [{ name, levels: [{level, name, desc, signals}] }] }] }
 let modelHash = "";
 let state = { team: "", date: "", answers: {} };
 let chart = null;
+let hadDraft = false;
 
 // ---------- utilities ----------
 
@@ -125,6 +131,14 @@ function parseModel(md) {
     else paraBuf.push(line.trim());
   }
   closeAspect();
+
+  // Unique URL slugs per aspect.
+  const seen = {};
+  out.aspects.forEach((a) => {
+    let s = slug(a.name) || "aspect";
+    if (seen[s]) s += "-" + ++seen[s]; else seen[s] = 1;
+    a.slug = s;
+  });
   return out;
 }
 
@@ -137,7 +151,6 @@ function setAnswer(aspect, vertical, patch) {
   state.answers[aspect] = state.answers[aspect] || {};
   state.answers[aspect][vertical] = { ...answer(aspect, vertical), ...patch };
   save();
-  refresh();
 }
 
 function save() {
@@ -146,7 +159,11 @@ function save() {
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) { const s = JSON.parse(raw); state = { team: s.team || "", date: s.date || "", answers: s.answers || {} }; }
+    if (raw) {
+      const s = JSON.parse(raw);
+      state = { team: s.team || "", date: s.date || "", answers: s.answers || {} };
+      hadDraft = assessedCount() > 0 || !!state.team;
+    }
   } catch (e) { /* ignore */ }
 }
 
@@ -155,48 +172,13 @@ function aspectAverage(a) {
   return { avg: vals.length ? vals.reduce((s, x) => s + x, 0) / vals.length : null, n: vals.length, of: a.verticals.length };
 }
 
-// ---------- rendering ----------
-
-function renderIntro() {
-  if (model.title) { $("#model-title").textContent = model.title; document.title = model.title + " · Self-Assessment"; }
-  $("#model-path").textContent = MODEL_PATH.replace(/^\.\.\//, "");
-  $("#intro").innerHTML = model.intro.map((p) => `<p>${inline(p)}</p>`).join("");
+function assessedCount() {
+  if (!model) return 0;
+  return model.aspects.reduce((s, a) => s + aspectAverage(a).n, 0);
 }
+function totalCells() { return model.aspects.reduce((s, a) => s + a.verticals.length, 0); }
 
-function renderForm() {
-  const form = $("#form");
-  form.innerHTML = model.aspects.map((a, ai) => `
-    <details class="aspect" id="aspect-${slug(a.name)}" ${ai === 0 ? "open" : ""}>
-      <summary><span class="title">${esc(a.name)}</span><span class="aspect-score" data-aspect="${esc(a.name)}"></span></summary>
-      <div class="aspect-body">
-        ${a.verticals.map((v) => {
-          const key = `${ai}-${slug(v.name)}`;
-          const ans = answer(a.name, v.name);
-          return `
-          <div class="vertical">
-            <h3>${esc(v.name)} <span class="unset" data-unset="${key}"></span></h3>
-            <fieldset class="levels">
-              <legend class="sr-only" hidden>${esc(a.name)} – ${esc(v.name)}</legend>
-              ${v.levels.map((l) => `
-                <label class="level">
-                  <input type="radio" name="r-${key}" value="${l.level}" data-a="${esc(a.name)}" data-v="${esc(v.name)}" ${ans.level === l.level ? "checked" : ""}>
-                  <span><span class="lnum">${l.level}</span><span class="lname">${esc(l.name)}</span></span>
-                  <p class="ldesc">${inline(l.desc)}</p>
-                  ${l.signals.length ? `<div class="tags">${l.signals.map((s) => `<span class="tag">${inline(s)}</span>`).join("")}</div>` : ""}
-                </label>`).join("")}
-              <label class="level none">
-                <input type="radio" name="r-${key}" value="" data-a="${esc(a.name)}" data-v="${esc(v.name)}" ${ans.level == null ? "checked" : ""}>
-                <span>Not assessed</span>
-              </label>
-            </fieldset>
-            <label class="notes"><span>Evidence / notes</span>
-              <textarea data-a="${esc(a.name)}" data-v="${esc(v.name)}" placeholder="What evidence supports this level?">${esc(ans.notes || "")}</textarea>
-            </label>
-          </div>`;
-        }).join("")}
-      </div>
-    </details>`).join("");
-}
+// ---------- shared bits ----------
 
 function fmt(x) { return x == null ? "—" : (Math.round(x * 10) / 10).toFixed(1); }
 
@@ -205,6 +187,172 @@ function verticalNames() {
   model.aspects.forEach((a) => a.verticals.forEach((v) => { if (!names.includes(v.name)) names.push(v.name); }));
   return names;
 }
+
+function steps() {
+  return [
+    { id: "start", label: "Start", href: "#/" },
+    ...model.aspects.map((a) => ({ id: "aspect:" + a.slug, label: a.name, href: "#/aspect/" + a.slug, aspect: a })),
+    { id: "report", label: "Report", href: "#/report" },
+  ];
+}
+
+function renderStepper(currentId) {
+  const all = steps();
+  const idx = all.findIndex((s) => s.id === currentId);
+  const items = all.map((s, i) => {
+    let status = "";
+    if (s.aspect) {
+      const { n, of } = aspectAverage(s.aspect);
+      status = n === of ? `<span class="st done" aria-label="complete">✓</span>` : `<span class="st">${n}/${of}</span>`;
+    }
+    const cur = s.id === currentId;
+    return `<li class="${cur ? "current" : ""}"><a href="${s.href}" title="${esc(s.label)}" ${cur ? 'aria-current="step"' : ""}>
+      <span class="num">${i + 1}</span><span class="lbl">${esc(s.label)}</span>${status}</a></li>`;
+  }).join("");
+  $("#stepper").innerHTML = `<div class="wrap">
+    <p class="step-count">Step ${idx + 1} of ${all.length}: <strong>${esc(all[idx].label)}</strong></p>
+    <ol>${items}</ol>
+    <div class="progress" aria-hidden="true"><span style="width:${Math.round((assessedCount() / totalCells()) * 100)}%"></span></div>
+  </div>`;
+}
+
+function pageNav(prev, next) {
+  const link = (s, cls, text) => (s ? `<a class="button ${cls}" href="${s.href}">${text}</a>` : "<span></span>");
+  return `<div class="page-nav">
+    ${link(prev, "", prev ? `← ${esc(prev.label)}` : "")}
+    ${link(next, "primary", next ? (next.id === "report" ? "Review report →" : `${esc(next.label)} →`) : "")}
+  </div>`;
+}
+
+// ---------- views ----------
+
+const views = {};
+
+views.start = () => {
+  const done = assessedCount();
+  const first = model.aspects[0];
+  $("#view").innerHTML = `
+    <h2 class="page-title" tabindex="-1">About this assessment</h2>
+    <section class="intro">${model.intro.map((p) => `<p>${inline(p)}</p>`).join("")}
+      <p>There is one page for each of the <strong>${model.aspects.length} aspects</strong>. For each vertical, choose the level that best matches what the team does today, and note the evidence. You can move between pages freely. Your answers are saved in this browser, and at the end you'll see a maturity profile and can download your results.</p>
+    </section>
+
+    <section class="card meta">
+      <label>Team <input id="team" type="text" placeholder="Team or service name" value="${esc(state.team)}"></label>
+      <label>Date <input id="date" type="date" value="${esc(state.date)}"></label>
+    </section>
+
+    <div class="start-actions">
+      <a class="button primary big" href="#/aspect/${first.slug}">${hadDraft && done ? "Continue assessment →" : "Start assessment →"}</a>
+      ${done ? `<span class="muted">${done} of ${totalCells()} assessed so far · <a href="#/report">view report</a></span>` : ""}
+    </div>
+
+    <section class="card import">
+      <h3>Have a previous assessment?</h3>
+      <p class="muted small">Import a JSON file you downloaded earlier to review or update it.</p>
+      <label class="button">Import JSON <input id="file-import" type="file" accept="application/json,.json" hidden></label>
+    </section>`;
+  $("#team").addEventListener("input", (e) => { state.team = e.target.value; save(); });
+  $("#date").addEventListener("input", (e) => { state.date = e.target.value; save(); });
+  $("#file-import").addEventListener("change", (e) => { if (e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ""; });
+};
+
+views.aspect = (a) => {
+  const ai = model.aspects.indexOf(a);
+  const all = steps();
+  const si = all.findIndex((s) => s.id === "aspect:" + a.slug);
+  $("#view").innerHTML = `
+    <div class="aspect-head">
+      <h2 class="page-title" tabindex="-1"><span class="muted eyebrow">Aspect ${ai + 1} of ${model.aspects.length}</span>${esc(a.name)}</h2>
+      <span class="aspect-score" id="aspect-score"></span>
+    </div>
+    ${a.verticals.map((v) => {
+      const key = `${ai}-${slug(v.name)}`;
+      const ans = answer(a.name, v.name);
+      return `
+      <section class="card vertical">
+        <h3>${esc(v.name)} <span class="unset" data-unset="${key}"></span></h3>
+        <fieldset class="levels">
+          <legend class="visually-hidden">${esc(a.name)}: ${esc(v.name)}</legend>
+          ${v.levels.map((l) => `
+            <label class="level">
+              <input type="radio" name="r-${key}" value="${l.level}" data-a="${esc(a.name)}" data-v="${esc(v.name)}" ${ans.level === l.level ? "checked" : ""}>
+              <span><span class="lnum">${l.level}</span><span class="lname">${esc(l.name)}</span></span>
+              <p class="ldesc">${inline(l.desc)}</p>
+              ${l.signals.length ? `<div class="tags">${l.signals.map((s) => `<span class="tag">${inline(s)}</span>`).join("")}</div>` : ""}
+            </label>`).join("")}
+          <label class="level none">
+            <input type="radio" name="r-${key}" value="" data-a="${esc(a.name)}" data-v="${esc(v.name)}" ${ans.level == null ? "checked" : ""}>
+            <span>Not assessed</span>
+          </label>
+        </fieldset>
+        <label class="notes"><span>Evidence / notes</span>
+          <textarea data-a="${esc(a.name)}" data-v="${esc(v.name)}" placeholder="What evidence supports this level?">${esc(ans.notes || "")}</textarea>
+        </label>
+      </section>`;
+    }).join("")}
+    ${pageNav(all[si - 1], all[si + 1])}`;
+  updateAspectStatus(a);
+};
+
+function updateAspectStatus(a) {
+  const ai = model.aspects.indexOf(a);
+  const { avg, n, of } = aspectAverage(a);
+  const el = $("#aspect-score");
+  if (el) el.textContent = n ? `avg ${fmt(avg)} · ${n}/${of} assessed` : "not assessed";
+  a.verticals.forEach((v) => {
+    const u = document.querySelector(`[data-unset="${ai}-${slug(v.name)}"]`);
+    if (u) u.textContent = answer(a.name, v.name).level == null ? "not assessed" : "";
+  });
+}
+
+views.report = () => {
+  const all = steps();
+  const missing = [];
+  model.aspects.forEach((a) => a.verticals.forEach((v) => {
+    if (answer(a.name, v.name).level == null) missing.push({ a, v });
+  }));
+  $("#view").innerHTML = `
+    <div class="report-head">
+      <h2 class="page-title" tabindex="-1"><span class="muted eyebrow">${esc(state.team || "Unnamed team")}${state.date ? " · " + esc(state.date) : ""}</span>Maturity profile</h2>
+      <button type="button" id="btn-export" class="primary">Download results (JSON)</button>
+    </div>
+
+    ${missing.length ? `<div class="banner warn">
+      <p style="margin:0 0 4px"><strong>${missing.length} of ${totalCells()} not assessed yet.</strong> These are left out of the averages:</p>
+      <ul class="missing">${missing.map(({ a, v }) => `<li><a href="#/aspect/${a.slug}">${esc(a.name)} › ${esc(v.name)}</a></li>`).join("")}</ul>
+    </div>` : ""}
+
+    <section class="results card">
+      <div class="results-head">
+        <h3>Average level by aspect</h3>
+        <label class="toggle"><input type="checkbox" id="toggle-verticals"> Show ${verticalNames().slice(0, 3).map(esc).join(" / ")}</label>
+      </div>
+      <div class="results-body">
+        <div class="chart-box"><canvas id="radar" role="img" aria-label="Radar chart of average maturity level per aspect. The same values are in the table."></canvas></div>
+        <div class="table-box">
+          <table id="score-table" class="score-table"></table>
+          <p class="muted small">Aspect average = mean of the assessed verticals only. Level 3 indicates good practice. Set a target for each aspect that fits the service's needs and risk, not level 5 everywhere.</p>
+        </div>
+      </div>
+    </section>
+
+    ${pageNav(all[all.length - 2], null)}
+    <p class="reset-row"><button type="button" id="btn-reset" class="danger">Start a new assessment</button></p>`;
+  renderTable();
+  renderChart();
+  $("#toggle-verticals").addEventListener("change", renderChart);
+  $("#btn-export").addEventListener("click", exportJSON);
+  $("#btn-reset").addEventListener("click", () => {
+    if (!confirm("Clear all answers and notes? Download your results first if you need them.")) return;
+    state = { team: "", date: new Date().toISOString().slice(0, 10), answers: {} };
+    hadDraft = false;
+    save();
+    location.hash = "#/";
+  });
+};
+
+// ---------- report pieces ----------
 
 function renderTable() {
   const vnames = verticalNames();
@@ -215,7 +363,7 @@ function renderTable() {
       const lv = has ? answer(a.name, vn).level : null;
       return `<td>${has ? (lv ?? "—") : "n/a"}</td>`;
     }).join("");
-    return `<tr><td>${esc(a.name)}</td>${cells}<td class="avg">${fmt(aspectAverage(a).avg)}</td></tr>`;
+    return `<tr><td><a href="#/aspect/${a.slug}">${esc(a.name)}</a></td>${cells}<td class="avg">${fmt(aspectAverage(a).avg)}</td></tr>`;
   }).join("");
   $("#score-table").innerHTML = head + `<tbody>${body}</tbody>`;
 }
@@ -252,11 +400,16 @@ function chartData() {
     mk(vn, model.aspects.map((a) => (a.verticals.some((v) => v.name === vn) ? answer(a.name, vn).level : null)), cssVar(series[i]), false));
 }
 
+function destroyChart() { if (chart) { chart.destroy(); chart = null; } }
+
 function renderChart() {
-  if (typeof Chart === "undefined") { $(".chart-box").innerHTML = `<p class="muted">Chart library failed to load; the table shows your scores.</p>`; return; }
+  const canvas = $("#radar");
+  if (!canvas) return;
+  if (typeof Chart === "undefined") { $(".chart-box").innerHTML = `<p class="muted">The chart library failed to load. The table shows your scores.</p>`; return; }
   const text = cssVar("--text"), text2 = cssVar("--text-2"), grid = cssVar("--grid"), surface = cssVar("--surface");
   const byVertical = $("#toggle-verticals").checked;
-  const cfg = {
+  destroyChart();
+  chart = new Chart(canvas, {
     type: "radar",
     data: { labels: model.aspects.map((a) => wrapLabel(a.name)), datasets: chartData() },
     options: {
@@ -287,29 +440,6 @@ function renderChart() {
         },
       },
     },
-  };
-  if (chart) chart.destroy();
-  chart = new Chart($("#radar"), cfg);
-}
-
-function updateChart() {
-  if (!chart) return renderChart();
-  chart.data.datasets = chartData();
-  chart.options.plugins.legend.display = $("#toggle-verticals").checked;
-  chart.update();
-}
-
-function refresh() {
-  renderTable();
-  updateChart();
-  model.aspects.forEach((a, ai) => {
-    const { avg, n, of } = aspectAverage(a);
-    const el = document.querySelector(`.aspect-score[data-aspect="${CSS.escape(a.name)}"]`);
-    if (el) el.textContent = n ? `avg ${fmt(avg)} · ${n}/${of} assessed` : "not assessed";
-    a.verticals.forEach((v) => {
-      const u = document.querySelector(`[data-unset="${ai}-${slug(v.name)}"]`);
-      if (u) u.textContent = answer(a.name, v.name).level == null ? "not assessed" : "";
-    });
   });
 }
 
@@ -337,68 +467,93 @@ function importJSON(file) {
       const a = model.aspects.find((x) => x.name === an);
       for (const vn of Object.keys(vs || {})) if (!a || !a.verticals.some((v) => v.name === vn)) missing.push(`${an} › ${vn}`);
     }
-    const msgs = [];
+    const msgs = [`Imported ${assessedCount()} answers${state.team ? " for " + esc(state.team) : ""}.`];
     if (data.modelHash && data.modelHash !== modelHash) msgs.push("The model has changed since this assessment was exported. Check that the chosen levels still match the current wording.");
     if (missing.length) msgs.push(`These answers no longer match a section in the model and are ignored: ${missing.map(esc).join("; ")}.`);
-    banner(msgs.length ? "warn" : "", msgs.map((m) => `<p style="margin:0">${m}</p>`).join(""));
-    syncMeta(); save(); renderForm(); refresh();
+    banner(msgs.length > 1 ? "warn" : "ok", msgs.map((m) => `<p style="margin:0">${m}</p>`).join(""));
+    hadDraft = true;
+    save();
+    route();
   };
   reader.readAsText(file);
 }
 
-function syncMeta() { $("#team").value = state.team; $("#date").value = state.date; }
+// ---------- router ----------
+
+let currentRoute = null;
+
+function route() {
+  const h = location.hash.replace(/^#/, "") || "/";
+  let id = "start";
+  let render = views.start;
+  const m = h.match(/^\/aspect\/(.+)$/);
+  if (m) {
+    const a = model.aspects.find((x) => x.slug === decodeURIComponent(m[1]));
+    if (a) { id = "aspect:" + a.slug; render = () => views.aspect(a); }
+  } else if (h === "/report") {
+    id = "report"; render = views.report;
+  } else if (h !== "/") {
+    history.replaceState(null, "", "#/");
+  }
+  const changed = currentRoute !== null && currentRoute !== id;
+  if (changed && !$("#banner").classList.contains("error")) banner("", "");
+  destroyChart();
+  render();
+  renderStepper(id);
+  if (changed) {
+    window.scrollTo(0, 0);
+    const t = document.querySelector(".page-title");
+    if (t) t.focus({ preventScroll: true });
+  }
+  currentRoute = id;
+}
 
 // ---------- boot ----------
 
 function bindEvents() {
-  $("#form").addEventListener("change", (e) => {
+  const view = $("#view");
+  view.addEventListener("change", (e) => {
     const t = e.target;
-    if (t.type === "radio") setAnswer(t.dataset.a, t.dataset.v, { level: t.value === "" ? null : Number(t.value) });
+    if (t.type !== "radio") return;
+    setAnswer(t.dataset.a, t.dataset.v, { level: t.value === "" ? null : Number(t.value) });
+    const a = model.aspects.find((x) => x.name === t.dataset.a);
+    if (a) updateAspectStatus(a);
+    renderStepper(currentRoute);
   });
-  $("#form").addEventListener("input", (e) => {
+  view.addEventListener("input", (e) => {
     const t = e.target;
-    if (t.tagName === "TEXTAREA") {
-      state.answers[t.dataset.a] = state.answers[t.dataset.a] || {};
-      state.answers[t.dataset.a][t.dataset.v] = { ...answer(t.dataset.a, t.dataset.v), notes: t.value };
-      save();
-    }
+    if (t.tagName === "TEXTAREA") setAnswer(t.dataset.a, t.dataset.v, { notes: t.value });
   });
-  $("#team").addEventListener("input", (e) => { state.team = e.target.value; save(); });
-  $("#date").addEventListener("input", (e) => { state.date = e.target.value; save(); });
-  $("#toggle-verticals").addEventListener("change", renderChart);
-  $("#btn-export").addEventListener("click", exportJSON);
-  $("#file-import").addEventListener("change", (e) => { if (e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ""; });
-  $("#btn-print").addEventListener("click", () => window.print());
-  $("#btn-reset").addEventListener("click", () => {
-    if (!confirm("Clear all answers and notes?")) return;
-    state = { team: "", date: "", answers: {} };
-    save(); syncMeta(); renderForm(); refresh();
-  });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderChart);
-  window.addEventListener("beforeprint", () => chart && chart.resize());
+  window.addEventListener("hashchange", route);
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (currentRoute === "report") renderChart(); });
 }
 
 async function boot() {
+  $("#model-path").textContent = MODEL_PATH.replace(/^\.\.\//, "");
   let md;
   try {
     const res = await fetch(MODEL_PATH, { cache: "no-cache" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     md = await res.text();
   } catch (e) {
+    $("#view").innerHTML = "";
     banner("error", `Couldn't load the model from <code>${esc(MODEL_PATH)}</code> (${esc(e.message)}). ` +
-      (location.protocol === "file:" ? "Open this page through a web server, e.g. <code>python3 -m http.server</code> from the repo root." : ""));
+      (location.protocol === "file:" ? "Open this page through a web server, for example <code>python3 -m http.server</code> from the repo root." : ""));
     return;
   }
   modelHash = hash(md);
   model = parseModel(md);
   if (!model.aspects.length) {
-    banner("error", "No aspects found in the model. Each aspect needs a <code>## Heading</code>, then <code>### Vertical</code> headings, each followed by a <code>| Level | Name | … |</code> table.");
+    $("#view").innerHTML = "";
+    banner("error", "No aspects were found in the model. Each aspect needs a <code>## Heading</code>, then <code>### Vertical</code> headings, each followed by a <code>| Level | Name | … |</code> table.");
     return;
   }
-  if (model.warnings.length) banner("warn", model.warnings.map((w) => `<p style="margin:0">${esc(w)}</p>`).join(""));
+  if (model.title) { $("#model-title").textContent = model.title; document.title = model.title + " · Self-Assessment"; }
   load();
   if (!state.date) state.date = new Date().toISOString().slice(0, 10);
-  renderIntro(); syncMeta(); renderForm(); bindEvents(); renderChart(); refresh();
+  bindEvents();
+  route();
+  if (model.warnings.length) banner("warn", model.warnings.map((w) => `<p style="margin:0">${esc(w)}</p>`).join(""));
 }
 
 boot();

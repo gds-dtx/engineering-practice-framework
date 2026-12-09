@@ -13,15 +13,23 @@ Work has begun on an engineering maturity model. Research and reference material
 
 ## Assessment tool
 
-A self-assessment form and radar chart, at [`assessment/`](assessment/). It reads [`maturity_model/WIP/maturity_model_v1.md`](maturity_model/WIP/maturity_model_v1.md) each time the page loads, so any edit to the model shows up on the next refresh. There is no build step.
+A step-by-step self-assessment app, in [`assessment/`](assessment/). It reads [`maturity_model/WIP/maturity_model_v1.md`](maturity_model/WIP/maturity_model_v1.md) each time the page loads, so any edit to the model shows up on the next refresh. There is no build step.
+
+The app has three kinds of page, all within one page in the browser:
+
+1. **Start:** the intro, the team name and date, and an option to import a previous assessment.
+2. **One page per aspect:** choose a level for each vertical and note the evidence.
+3. **Report:** a radar chart of the average level for each aspect, a score table, a list of anything not yet assessed, and **Download results (JSON)**.
+
+Where it runs:
 
 - **Live:** https://gds-dtx.github.io/engineering_practice_framework/assessment/ (GitHub Pages, deployed from `main`, `/ (root)`)
 - **Locally:** run `python3 -m http.server 8000` from the repo root, then open http://localhost:8000/assessment/
 
-How the markdown must be structured for the form to pick it up:
+How the markdown must be structured for the app to pick it up:
 
-- `## Aspect` headings become the radar axes. A `##` section with no level tables, such as "Aim", is shown as intro text.
+- Each `## Aspect` heading gets its own page and becomes an axis on the radar. A `##` section with no level tables, such as "Aim", is shown as intro text.
 - `### Vertical` headings (People, Process, Technology) each need a table with a `Level` column. The `Name`, `In plain English` and `Signals` columns are optional, and Signals are separated by `;`.
 - Lines written as `[note]: #` are treated as comments and hidden.
 
-Answers autosave in the browser. **Export JSON** saves an assessment and **Import JSON** restores it, with a warning if the model has changed since the export. To point the tool at a new model version, change `MODEL_PATH` at the top of [`assessment/app.js`](assessment/app.js).
+Answers autosave in the browser. If you import a JSON file and the model has changed since it was exported, the app warns you. To point the tool at a new model version, change `MODEL_PATH` at the top of [`assessment/app.js`](assessment/app.js).
