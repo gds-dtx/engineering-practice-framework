@@ -1,0 +1,73 @@
+/* Overrides on top of GOV.UK Frontend 5.7.1.
+   The GDS Transport font is restricted to gov.uk domains, so everything uses Arial. */
+
+:root {
+  --govuk-text: #0b0c0c;
+  --govuk-secondary-text: #505a5f;
+  --govuk-link: #1d70b8;
+  --govuk-border: #b1b4b6;
+  --govuk-mid-grey: #cecece;
+  --govuk-light-grey: #f3f2f1;
+  --govuk-focus: #ffdd00;
+  --govuk-success: #00703c;
+  --surface: #ffffff;
+  /* Chart series: GOV.UK blue, orange, green. Validated as a set (all pairs, CVD and normal vision). */
+  --series-1: #1d70b8;
+  --series-2: #f47738;
+  --series-3: #00703c;
+  --grid: #b1b4b6;
+}
+
+body,
+[class*="govuk-"] {
+  font-family: arial, sans-serif !important;
+}
+
+.govuk-header__product-name { font-weight: 700; margin-left: 0; }
+.app-footer-text { margin: 0; }
+code { font-family: monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+
+/* ---------- Step bar ---------- */
+.app-stepper { border-bottom: 1px solid var(--govuk-border); margin-top: 10px; }
+.app-stepper__count { display: none; margin: 10px 0 5px; }
+.app-stepper__list { list-style: none; display: flex; margin: 0; padding: 0; }
+.app-stepper__item { flex: 1 1 0; min-width: 0; }
+.app-stepper__link {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 6px 8px; border-bottom: 5px solid transparent;
+  color: var(--govuk-text); text-decoration: none;
+}
+.app-stepper__link:hover .app-stepper__label { text-decoration: underline; text-decoration-thickness: 3px; }
+.app-stepper__link:focus { outline: 3px solid transparent; background: var(--govuk-focus); box-shadow: 0 -2px var(--govuk-focus), 0 4px var(--govuk-text); text-decoration: none; }
+.app-stepper__num {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: 14px;
+  border: 2px solid var(--govuk-text); background: var(--surface);
+}
+.app-stepper__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.app-stepper__label { font-size: 16px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-stepper__text .govuk-tag { font-size: 12px; padding: 1px 6px; align-self: flex-start; white-space: nowrap; max-width: none; }
+.app-stepper__item--current .app-stepper__link { border-bottom-color: var(--govuk-link); }
+.app-stepper__item--current .app-stepper__label { font-weight: 700; }
+.app-stepper__item--current .app-stepper__num { background: var(--govuk-link); border-color: var(--govuk-link); color: #fff; }
+
+@media (max-width: 40.0525em) {
+  .app-stepper__count { display: block; }
+  .app-stepper__text { display: none; }
+  .app-stepper__item { flex: 0 0 auto; }
+  .app-stepper__link { padding: 6px 4px; }
+}
+
+/* ---------- Pillar pages ---------- */
+.app-level-label { font-weight: 700; }
+.app-signals { margin: 5px 0 0; padding-left: 20px; }
+.app-signals li { margin-bottom: 0; }
+.govuk-radios__hint p { margin: 0; color: var(--govuk-secondary-text); }
+.app-legend-tag { margin-left: 10px; vertical-align: middle; }
+.app-vertical { padding-top: 20px; border-top: 1px solid var(--govuk-border); }
+.app-vertical:first-of-type { border-top: none; padding-top: 0; }
+
+/* ---------- Report ---------- */
+.app-chart-box { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 460px; margin-bottom: 20px; }
+.app-table-scroll { overflow-x: auto; }
+.app-report-actions { margin-top: 30px; }

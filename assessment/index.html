@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" class="govuk-template">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0c0c">
+  <title>Engineering maturity self-assessment</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/govuk-frontend@5.7.1/dist/govuk/govuk-frontend.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="govuk-template__body">
+  <script>document.body.className += ' js-enabled' + ('noModule' in HTMLScriptElement.prototype ? ' govuk-frontend-supported' : '');</script>
+
+  <a href="#main-content" class="govuk-skip-link" data-skip-link>Skip to main content</a>
+
+  <!-- Service header without the crown or GOV.UK logotype: those are only for gov.uk domains. -->
+  <header class="govuk-header" role="banner">
+    <div class="govuk-header__container govuk-width-container">
+      <div class="govuk-header__logo">
+        <a href="#/" class="govuk-header__link govuk-header__link--homepage">
+          <span class="govuk-header__product-name">Engineering maturity self-assessment</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="govuk-width-container">
+    <div class="govuk-phase-banner">
+      <p class="govuk-phase-banner__content">
+        <strong class="govuk-tag govuk-phase-banner__content__tag">Alpha</strong>
+        <span class="govuk-phase-banner__text">This is a new tool. The model is a work in progress and may change.</span>
+      </p>
+    </div>
+
+    <nav id="stepper" class="app-stepper" aria-label="Assessment steps"></nav>
+
+    <main class="govuk-main-wrapper" id="main-content" tabindex="-1">
+      <div id="banner" hidden></div>
+      <div id="view"><p class="govuk-body">Loading model…</p></div>
+    </main>
+  </div>
+
+  <footer class="govuk-footer">
+    <div class="govuk-width-container">
+      <div class="govuk-footer__meta">
+        <div class="govuk-footer__meta-item govuk-footer__meta-item--grow">
+          <p class="govuk-body-s app-footer-text">Questions are built live from <code id="model-path"></code>. Your answers are saved only in this browser until you download them.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
