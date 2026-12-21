@@ -67,6 +67,17 @@ code { font-family: monospace; font-size: 0.9em; overflow-wrap: anywhere; }
 .app-vertical { padding-top: 20px; border-top: 1px solid var(--govuk-border); }
 .app-vertical:first-of-type { border-top: none; padding-top: 0; }
 
+/* ---------- Overview ---------- */
+/* The combined table needs more room than the usual 960px column. */
+.app-wide .govuk-width-container { max-width: 1400px; }
+.app-overview-table { min-width: 1100px; table-layout: fixed; }
+.app-overview-table th, .app-overview-table td { vertical-align: top; font-size: 16px; line-height: 1.3; }
+.app-overview-table thead th:first-child { width: 110px; }
+.app-overview-name { display: block; font-weight: 400; color: var(--govuk-secondary-text); }
+.app-overview-table .govuk-list, .app-overview-table .govuk-body-s { font-size: 16px; margin-bottom: 0; }
+.app-overview-table .govuk-list li { margin-bottom: 8px; }
+.app-table-scroll:focus { outline: 3px solid var(--govuk-focus); }
+
 /* ---------- Report ---------- */
 .app-chart-box { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 460px; margin-bottom: 20px; }
 .app-table-scroll { overflow-x: auto; }

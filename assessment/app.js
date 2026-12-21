@@ -4,6 +4,7 @@
 //
 // Routes (hash-based, so GitHub Pages needs no server config):
 //   #/               start page: intro, team/date, import
+//   #/overview       the combined model table, if the markdown has one
 //   #/aspect/<slug>  one page per "## Aspect" in the markdown
 //   #/report         radar, score table, JSON download
 
@@ -65,11 +66,33 @@ function parseTable(lines) {
   return levels.length ? levels : null;
 }
 
+// A cell may hold "<ul><li>a</li><li>b</li></ul>"; return its items as plain text.
+function cellItems(cell) {
+  const strip = (s) => s.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  const lis = [...cell.matchAll(/<li>([\s\S]*?)<\/li>/gi)].map((m) => strip(m[1])).filter(Boolean);
+  return lis.length ? lis : [strip(cell)].filter(Boolean);
+}
+
+// The combined model: a table with Level and Name plus one column per aspect, outside any ### vertical.
+function parseOverviewTable(lines) {
+  if (lines.length < 2) return null;
+  const header = splitRow(lines[0]);
+  const lower = header.map((h) => h.toLowerCase());
+  const iLevel = lower.findIndex((h) => h.includes("level"));
+  const iName = lower.findIndex((h) => h.includes("name"));
+  if (iLevel < 0) return null;
+  const iCols = header.map((_, i) => i).filter((i) => i !== iLevel && i !== iName);
+  if (!iCols.length) return null;
+  const toRow = (cells) => ({ level: parseInt(cells[iLevel], 10), name: cells[iName] || "", cells: iCols.map((i) => cellItems(cells[i] || "")) });
+  const rows = lines.slice(2).map(splitRow).map(toRow).filter((r) => !Number.isNaN(r.level));
+  return rows.length ? { columns: iCols.map((i) => header[i]), rows } : null;
+}
+
 function parseModel(md) {
   // Drop markdown link-reference "comments" such as: [note to self]: #
   const lines = md.replace(/\r\n?/g, "\n").split("\n").filter((l) => !/^\s*\[[^\]]*\]:\s*#\s*$/.test(l));
 
-  const out = { title: "", intro: [], aspects: [], warnings: [] };
+  const out = { title: "", intro: [], aspects: [], overview: null, warnings: [] };
   let aspect = null;     // current ## section
   let vertical = null;   // current ### section
   let introSection = null;
@@ -80,6 +103,7 @@ function parseModel(md) {
     if (!tableBuf.length) return;
     const levels = parseTable(tableBuf);
     if (vertical && !vertical.levels && levels) vertical.levels = levels;
+    else if (!vertical && aspect && !aspect.overview) aspect.overview = parseOverviewTable(tableBuf);
     tableBuf = [];
   };
   const flushPara = () => {
@@ -95,6 +119,7 @@ function parseModel(md) {
     aspect.verticals.filter((v) => !v.levels).forEach((v) =>
       out.warnings.push(`“${aspect.name} › ${v.name}” has no level table and was skipped.`));
     if (vs.length) out.aspects.push({ name: aspect.name, verticals: vs });
+    else if (aspect.overview && !out.overview) out.overview = { name: aspect.name, intro: aspect.paras, ...aspect.overview };
     else if (aspect.paras.length) out.intro.push(...aspect.paras); // prose-only section (e.g. "Aim")
     aspect = null; vertical = null;
   };
@@ -183,6 +208,7 @@ function verticalNames() {
 function steps() {
   return [
     { id: "start", label: "Start", href: "#/" },
+    ...(model.overview ? [{ id: "overview", label: "Overview", href: "#/overview" }] : []),
     ...model.aspects.map((a) => ({ id: "aspect:" + a.slug, label: a.name, href: "#/aspect/" + a.slug, aspect: a })),
     { id: "report", label: "Report", href: "#/report" },
   ];
@@ -265,7 +291,7 @@ views.start = () => {
         <input class="govuk-input govuk-input--width-10" id="date" type="date" value="${esc(state.date)}">
       </div>
 
-      <a href="#/aspect/${first.slug}" role="button" draggable="false" class="govuk-button govuk-button--start">
+      <a href="${model.overview ? "#/overview" : "#/aspect/" + first.slug}" role="button" draggable="false" class="govuk-button govuk-button--start">
         ${hadDraft && done ? "Continue" : "Start now"}
         <svg class="govuk-button__start-icon" xmlns="http://www.w3.org/2000/svg" width="17.5" height="19" viewBox="0 0 33 40" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0h13l20 20-20 20H0l20-20z"/></svg>
       </a>
@@ -281,6 +307,39 @@ views.start = () => {
   $("#team").addEventListener("input", (e) => { state.team = e.target.value; save(); });
   $("#date").addEventListener("input", (e) => { state.date = e.target.value; save(); });
   $("#file-import").addEventListener("change", (e) => { if (e.target.files[0]) importJSON(e.target.files[0]); e.target.value = ""; });
+};
+
+views.overview = () => {
+  const o = model.overview;
+  const first = model.aspects[0];
+  $("#view").innerHTML = `
+    ${backLink(steps()[0])}
+    <div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">Before you start</span>
+      <h1 class="govuk-heading-xl page-title" tabindex="-1">${esc(o.name)}</h1>
+      ${o.intro.map((p) => `<p class="govuk-body">${inline(p)}</p>`).join("")}
+      <p class="govuk-body">This summarises each level across all ${o.columns.length} aspects. The next pages ask about each aspect in more detail.</p>
+    </div></div>
+    <div class="app-table-scroll" role="region" aria-label="${esc(o.name)} table" tabindex="0">
+      <table class="govuk-table app-overview-table">
+        <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">${esc(o.name)}</caption>
+        <thead class="govuk-table__head"><tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Level</th>
+          ${o.columns.map((c) => `<th scope="col" class="govuk-table__header">${esc(c)}</th>`).join("")}
+        </tr></thead>
+        <tbody class="govuk-table__body">
+          ${o.rows.map((r) => `<tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header app-overview-level">${r.level}${r.name ? `<span class="app-overview-name">${esc(r.name)}</span>` : ""}</th>
+            ${r.cells.map((items) => `<td class="govuk-table__cell">${items.length > 1
+              ? `<ul class="govuk-list govuk-list--bullet">${items.map((i) => `<li>${inline(i)}</li>`).join("")}</ul>`
+              : items.map((i) => `<p class="govuk-body-s">${inline(i)}</p>`).join("")}</td>`).join("")}
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <div class="govuk-button-group">
+      <a href="#/aspect/${first.slug}" role="button" draggable="false" class="govuk-button">Continue</a>
+    </div>`;
 };
 
 views.aspect = (a) => {
@@ -554,6 +613,8 @@ function route() {
   if (m) {
     const a = model.aspects.find((x) => x.slug === decodeURIComponent(m[1]));
     if (a) { id = "aspect:" + a.slug; render = () => views.aspect(a); }
+  } else if (h === "/overview" && model.overview) {
+    id = "overview"; render = views.overview;
   } else if (h === "/report") {
     id = "report"; render = views.report;
   } else if (h !== "/") {
@@ -562,6 +623,7 @@ function route() {
   const changed = currentRoute !== null && currentRoute !== id;
   if (changed && bannerKind !== "error") banner("", "");
   destroyChart();
+  document.body.classList.toggle("app-wide", id === "overview");
   render();
   renderStepper(id);
   if (changed) {

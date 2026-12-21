@@ -8,6 +8,11 @@ The maturity model is designed so that level 3 indicates good practice, and leve
 
 DRAFT: this model contains information intended for review, it is not a reflection of the completed maturity model.
 
+QUESTIONS for review:
+
+* Is combined or split model preferred?
+* Is a level 0 required?
+
 ## Combined model
 
 | Level | Name | Architecture and design | Development and quality | Delivery and change | Operations and observability | Security and resilience |
