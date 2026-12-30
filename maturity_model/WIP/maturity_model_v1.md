@@ -10,8 +10,9 @@ DRAFT: this model contains information intended for review, it is not a reflecti
 
 QUESTIONS for review:
 
-* Is combined or split model preferred?
-* Is a level 0 required?
+Is combined or split model preferred?
+
+Is a level 0 required?
 
 ## Combined model
 
