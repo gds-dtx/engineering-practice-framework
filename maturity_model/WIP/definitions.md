@@ -42,14 +42,13 @@ The tools, automation and technical design that carry out or enforce the practic
 
 Use these rules when a statement could belong in more than one vertical.
 
-1. **Rule in process, mechanism in technology.** "Routine changes are pre-approved" is process. "The pipeline creates the change record and enforces the gates" is technology.
+1. **Rule in process, mechanism in technology.** 
 2. **Each vertical measures something different.**
    - People measures human signals: workload, toil, skill gaps, wellbeing.
    - Process measures how the work performs: lead time, escaped defects, fix times. It also covers using targets to make decisions.
    - Technology collects the data automatically and measures the system: SLIs, build times, fitness functions.
-3. **Accountability in people, mechanism in process.** "Anyone on the team can lead an incident" is people. "The on-call rota and escalation path" is process.
-4. **Culture in people, ritual in process.** "The team raises mistakes openly" is people. "Post-incident reviews use the blameless template" is process.
-5. **Describe what people can do, not training they attended.** Write "more than half the team has led a release in the last quarter", not "the team is trained in the release process".
+3. **Accountability in people, mechanism in process.** 
+4. **Culture in people, ritual in process.** 
 
 ## Writing rules for level descriptors
 
