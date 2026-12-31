@@ -12,7 +12,7 @@ The model has **5 aspects**, each assessed across **3 verticals** (people, proce
 | --- | --- | --- |
 | People (capability and ownership) | Who can do it and who owns it | Would this change if different people were on the team? |
 | Process (ways of working and decisions) | How we decide and do the work | Could you write it down as a rule or step that anyone on the team would follow? |
-| Technology (tools, automation and system design) | What the system does or enforces for us | Does it still happen if nobody remembers to do it? |
+| Technology (tools and automation) | What the system does or enforces for us | Does it still happen if nobody remembers to do it? |
 
 ### People
 

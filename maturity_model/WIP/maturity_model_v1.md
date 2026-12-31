@@ -2,17 +2,24 @@
 
 ## Aim
 
-This lean maturity model covers 5 aspects (Architecture and design, Development and quality, Delivery and change, Operations and observability, and Security and resilience) across 3 verticals: people, process and technology. The model is designed as a self-assessment carried out by teams. It is based on CMMI and uses CMMI's existing maturity levels.
+This lean maturity model covers 5 aspects across 3 verticals. The aspects are designed to broadly match up to the service development process, designing a service (Architecture and design), building the service (development and quality), deploying the service (delivery and change), running the service (operations and observability), with the final aspect covering how a service is protected (security and resilience). The aspects are defined as:
 
-The maturity model is designed so that level 3 indicates good practice, and levels 4 and 5 describe excellent, mature practice.
+* Architecture and design; Are we designing services that meet needs and can evolve? or How the team decides the shape of its service (components, boundaries, dependencies and technology choices), and how easily that shape can adapt as needs change.
+* Development and quality; Can we build software confidently and check that it works? or How the team writes, reviews and tests code, so that it can be confident a change is correct and maintainable before it is merged.
+* Delivery and change; Can we release useful changes safely and reliably? How a change gets from merged code to users in production safely, often and predictably, including how it is approved and how it is undone. 
+* Operations and observability; Can we understand how services are behaving and respond when something goes wrong? How the team knows how its live service is behaving for users, and how it responds, recovers and learns when something goes wrong.
+* Security and resilience; Can we protect services and help them withstand and recover from disruption? How the team protects its service, data and supply chain from threats, and makes sure the service can withstand and recover from serious disruption.
+
+The verticals are defined as:
+
+* People (capability and ownership): Who can do it, who owns it and how they behave. Team composition, culture and accountability are all measured here.
+* Process (ways of working and decisions): How work is decided and done. Governance, ways of working and decision making are measured here.
+* Technology (tools and automation): What the system and tooling do for you. Availability and quality of tools and automation that carry out, support or enforce practice are measured here.
+
+The maturity model is designed such that level 3 indicates good practice, and levels 4 and 5 describe excellent, mature practice. The model has been designed to be carried out by a team in a short period of time, for example during sprint retro and/or quarterly planning sessions.
 
 DRAFT: this model contains information intended for review, it is not a reflection of the completed maturity model.
 
-QUESTIONS for review:
-
-Is combined or split model preferred?
-
-Is a level 0 required?
 
 ## Combined model
 
