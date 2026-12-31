@@ -2,7 +2,7 @@
 
 ## Aim
 
-This lean maturity model covers 5 aspects across 3 verticals. The aspects are designed to broadly match up to the service development process, designing a service (Architecture and design), building the service (development and quality), deploying the service (delivery and change), running the service (operations and observability), with the final aspect covering how a service is protected (security and resilience). The aspects are defined as:
+This lean maturity model covers 5 aspects across 3 verticals. The aspects are designed to broadly match up to the service development process, designing a service (Architecture and design), building the service (development and quality), deploying the service (delivery and change), running the service (operations and observability), with the final aspect covering how a service is protected (security and resilience). Full descriptions are given in [definitions](definitions.md). The aspects are summarised as:
 
 * Architecture and design; Are we designing services that meet needs and can evolve? or How the team decides the shape of its service (components, boundaries, dependencies and technology choices), and how easily that shape can adapt as needs change.
 * Development and quality; Can we build software confidently and check that it works? or How the team writes, reviews and tests code, so that it can be confident a change is correct and maintainable before it is merged.
@@ -31,165 +31,177 @@ DRAFT: this model contains information intended for review, it is not a reflecti
 | 4 | Predictable outcomes | <ul><li>The team uses evidence such as Well-Architected findings and works to ensure lessons learnt can inform future decisions.</li><li>NFRs have measurable targets, and the team tracks architecture risk items and technical debt to guide design work.</li><li>Automated checks and regular Well-Architected reviews measure how the architecture performs against its targets.</li></ul> | <ul><li>The team uses developer experience surveys and system data to find friction and target skills and support. Documentation is regularly reviewed and kept up-to-date.</li><li>The team sets quality targets and tracks escaped defects, rework, and test results to guide its priorities.</li><li>The team measures feedback loop speed and test effectiveness, and keeps them within agreed targets.</li></ul> | <ul><li>The whole team is trained to deliver through the organisation's standard pipeline, and owns changes from commit to production.</li><li>The team sets targets for both delivery speed and stability, and uses them to plan and predict releases.</li><li>The team uses advanced techniques such as progressive delivery and feature flags, and shares measured improvements.</li></ul> | <ul><li>The team measures on-call load and toil, and acts to keep them within agreed limits.</li><li>Error budgets and recovery time targets guide decisions on whether to release or stabilise.</li><li>SLIs and SLOs are measured automatically, and alert quality and detection time are tracked.</li></ul> | <ul><li>The team uses evidence from findings and exercises to target its security skills and awareness.</li><li>The team tracks vulnerability fix times, CAF outcome gaps, and recovery test results against targets.</li><li>Security and resilience measures are collected automatically and reported against targets.</li></ul> |
 | 5 | Continuous improvement | <ul><li>Team members have strong understanding and confidence in their project architecture.</li><li>They are empowered to make decisions.</li><li>The team records and learns from experiments with new design approaches and contributes to shared patterns.</li><li>The team regularly revisits its architecture against outcomes, tries alternative designs safely, and shares what it learns.</li><li>The architecture evolves through measured experiments, and improvements are contributed back to shared platforms/components.</li></ul> | <ul><li>The team experiments with ways of working, measures the effect on quality and flow, and shares what works.</li><li>The team analyses the root causes of defects, changes its practices to prevent whole types of fault, and shares the changes.</li><li>The team trials new tools and techniques, such as AI-assisted development, measures the impact, and shares the results.</li></ul> | <ul><li>The team reviews its DORA metrics together and uses them to decide where to improve its delivery skills and habits.</li><li>The team keeps removing friction from its change process, measures the effect, and shares what it learns.</li><li>DORA metrics are collected automatically from the pipeline and shown on a dashboard against team targets.</li></ul> | <ul><li>The team reduces toil through engineering, and shares operational learning with other teams.</li><li>The team analyses incident trends to remove whole classes of failure, and shares the fixes.</li><li>The team automates diagnosis and recovery where it's safe, and improves its observability from incident evidence.</li></ul> | <ul><li>Team members lead security learning across teams and help shape the organisation's security practice.</li><li>The team removes whole classes of vulnerability and failure, runs regular exercises, and shares the lessons.</li><li>The team hardens its supply chain and resilience through automation and experiments, and shares improvements with others.</li></ul> |
 
+## Architecture and design
+
+### People
+
+| Level | Name | Description | Signals |
+| --- | --- | --- | --- |
+| 0 | Not known | How design knowledge is held is not known. | |
+| 1 | Individual know-how | Design knowledge sits with one or two people. | Design questions always go to the same person |
+| 2 | Team routine | A named owner leads design, and the team discusses significant changes. | Named design owner; design discussed in team rituals |
+| 3 | Shared practice | The team has design skills to the organisation's standard, and new joiners learn the architecture. | Architecture training; onboarding covers architecture; cross-team design forums attended |
+| 4 | Predictable outcomes | Design skill gaps are found from review data and acted on. | Skills matrix covers design; training targeted at review findings |
+| 5 | Continuous improvement | Team members coach others and shape the organisation's design patterns. | Patterns or guidance contributed; sessions for other teams |
+
+### Process
+
+| Level | Name | Description | Signals |
+| --- | --- | --- | --- |
+| 0 | Not known | How design decisions are made is not known. | |
+| 1 | Individual know-how | Design decisions are made informally and not recorded. | No decision records; NFRs not written down |
+| 2 | Team routine | The team records significant decisions and agrees its NFRs. | ADRs in the repo; agreed NFRs |
+| 3 | Shared practice | The team follows the organisation's design review process, scaled to risk. | Design reviews for significant changes; shared ADR template; Technology Code of Practice and Service Standard alignment |
+| 4 | Predictable outcomes | Measurable NFR targets and tracked design debt guide design work. | NFR targets with measurements; architecture risk and debt trend |
+| 5 | Continuous improvement | The team revisits its architecture against outcomes, trials alternatives and shares what it learns. | Architecture retrospectives; measured design experiments; lessons shared |
+
+### Technology
+
+| Level | Name | Description | Signals |
+| --- | --- | --- | --- |
+| 0 | Not known | The system's components and dependencies are not known. | |
+| 1 | Individual know-how | The system is tightly coupled, and technology is chosen case by case. | Changes in one area break another; bespoke components |
+| 2 | Team routine | Service boundaries and dependencies are declared and tracked in code. | Dependency manifests; generated component inventory; APIs between components |
+| 3 | Shared practice | The service is built on shared patterns, with loosely coupled components. | Golden-path templates; components deploy independently; open standards |
+| 4 | Predictable outcomes | Automated checks measure the architecture against its NFR targets. | Fitness functions in CI; cost and performance per component |
+| 5 | Continuous improvement | The architecture supports safe experiments, and improvements are contributed back. | Results from architecture trials; contributions to shared platforms |
+
 ## Development and quality
 
 ### People
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Developers work in their own way, and code quality depends on who wrote it. | No agreed coding conventions; knowledge silos in parts of the codebase |
-| 2 | Managed | The team agrees coding standards, reviews each other's code, and shares knowledge of the codebase. | Team coding standards; review spread across the team; pairing or mob sessions |
-| 3 | Defined | The team is trained in consistent engineering standards and testing practices, and adapts them on purpose to its context. Knowledge is documented and easy to find. | Engineering standards training completed; testing skills across the team; communities of practice attended |
-| 4 | Quantitatively Managed | The team uses developer experience surveys and system data to find friction and target skills and support. Documentation is regularly reviewed and kept up to date. | DevEx or SPACE survey results tracked; review wait time and build time trends; actions taken from survey results |
-| 5 | Optimising | The team experiments with ways of working, measures the effect on quality and flow, and shares what works. | Before-and-after measures from experiments; talks or guides shared with other teams |
+| 0 | Not known | Who can review or test code is not known. | |
+| 1 | Individual know-how | Code quality depends on who wrote it. | Knowledge silos; one or two reviewers |
+| 2 | Team routine | Review and knowledge of the codebase are shared across the team. | Review spread across the team; pairing or mobbing |
+| 3 | Shared practice | The team codes and tests to the organisation's standards, and new joiners contribute quickly. | Standards training; first merged change in week one; communities of practice attended |
+| 4 | Predictable outcomes | Survey and system data find skill gaps and friction, and the team acts on them. | DevEx survey results tracked; actions from results |
+| 5 | Continuous improvement | Team members teach engineering practice and shape organisational standards. | Talks or guides for other teams; contributions to standards |
 
 ### Process
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Testing and review happen when there's time, and "done" means different things to different people. | No definition of done; defects often found by users |
-| 2 | Managed | Every change is peer reviewed, and the team works to an agreed definition of done and test approach. | Required review on the main branch; definition of done; test approach written down |
-| 3 | Defined | The team follows the organisation's quality standards and test strategy, and uses an agreed branching strategy. | Shared test strategy in use; quality characteristics (ISO/IEC 25010) chosen for the product; quality gates agreed |
-| 4 | Quantitatively Managed | The team sets quality targets and tracks escaped defects, rework, and test results to guide its priorities. | Escaped defect rate; rework rate; flaky test rate; quality targets reviewed regularly |
-| 5 | Optimising | The team analyses the root causes of defects, changes its practices to prevent whole types of fault, and shares the changes. | Defect root-cause analysis; falling repeat-defect rate; practice changes adopted by other teams |
+| 0 | Not known | Review and definition-of-done practice is not known. | |
+| 1 | Individual know-how | Testing and review happen when there's time. | No definition of done; defects found by users |
+| 2 | Team routine | Every change is peer reviewed against an agreed definition of done and test approach. | Required review on main; definition of done; test approach written down |
+| 3 | Shared practice | The team follows the organisation's quality standards and test strategy, adapted on purpose. | Shared test strategy; quality gates agreed; branching strategy |
+| 4 | Predictable outcomes | Quality targets guide the team's priorities. | Escaped defect rate; rework rate; targets reviewed regularly |
+| 5 | Continuous improvement | Root-cause analysis changes practice to prevent whole types of defect, and the changes are shared. | Defect root-cause analysis; falling repeat-defect rate; changes adopted elsewhere |
 
 ### Technology
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 0 | Work Incomplete | Code may not all be in version control, builds rely on manual steps run on local machines and run with no testing. | Manual builds; no automated tests |
-| 1 | Initial | Code all in version control, and builds rely on manual steps on individual machines, tests exist and are run on demand. | Manual builds; few or no automated tests; "works on my machine" problems |
-| 2 | Managed | All code is in version control, CI runs automated tests on every change, and failures are fixed quickly. | CI on every pull request; unit and integration tests; CI pass rate tracked |
-| 3 | Defined | The team uses the organisation's standard development tooling, with linting, static analysis, and automated tests built into CI. | Standard CI templates; static analysis and linting results; reproducible development environments |
-| 4 | Quantitatively Managed | The team measures feedback loop speed and test effectiveness, and keeps them within agreed targets. | Build and test time against targets; coverage and mutation testing trends; flaky test dashboard |
-| 5 | Optimising | The team trials new tools and techniques, such as AI-assisted development, measures the impact, and shares the results. | Tool trial results with measured effect; AI coding assistant usage reviewed; tooling improvements reused elsewhere |
+| 0 | Not known | Code may not be in version control, and there is no build or test tooling. | |
+| 1 | Individual know-how | Builds and tests run manually on individual machines. | Manual builds; "works on my machine" |
+| 2 | Team routine | CI builds and tests every change. | CI on every pull request; automated unit and integration tests |
+| 3 | Shared practice | Standard tooling runs linting, static analysis and tests in CI. | Standard CI templates; reproducible development environments |
+| 4 | Predictable outcomes | Feedback loop speed and test effectiveness are measured automatically against targets. | Build time against target; mutation testing trend; flaky test dashboard |
+| 5 | Continuous improvement | Tooling prevents defect types automatically, and improvements are contributed back. | Flaky tests auto-quarantined; measured tool trials (e.g. AI assistants); tooling reused elsewhere |
 
 ## Delivery and change
 
 ### People
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Releases rely on one or two people who know the steps, or are handed to another team. | Release knowledge held by individuals; hand-offs to separate release teams |
-| 2 | Managed | The team owns its releases, and more than one person can release and roll back changes. | Release rota or shared ownership; several people have released recently |
-| 3 | Defined | The team has clear delivery roles and responsibilities, and new members learn to release as part of their onboarding. | Delivery roles agreed; onboarding includes a first release; release rota covers most of the team |
-| 4 | Quantitatively Managed | The whole team is trained to deliver through the organisation's standard pipeline, and owns changes from commit to production. | Everyone can release; delivery training completed; no hand-off needed to reach production |
-| 5 | Optimising | The team reviews its DORA metrics together and uses them to decide where to improve its delivery skills and habits. | DORA metrics discussed in retrospectives; improvement actions linked to the metrics |
+| 0 | Not known | Who can release is not known. | |
+| 1 | Individual know-how | Releases rely on one or two people, or are handed to another team. | Release knowledge held by individuals; hand-offs |
+| 2 | Team routine | The team owns its releases, and more than one person can release and roll back. | Release rota; several people have released recently |
+| 3 | Shared practice | New joiners learn to release through the standard pipeline as part of onboarding. | Onboarding includes a first release; delivery roles agreed |
+| 4 | Predictable outcomes | Release load and delivery skill gaps are found from data and acted on. | Releases spread across the team; gaps acted on |
+| 5 | Continuous improvement | Team members coach others on delivery and shape the organisation's practice. | Sessions for other teams; contributions to delivery guidance |
 
 ### Process
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Changes are batched into large, infrequent releases, with approval and planning done case by case. | Big-bang releases; release dates slip; no rollback plan |
-| 2 | Managed | The team plans its releases, works in small batches, and has an agreed way to approve and roll back changes. | Release checklist; small, frequent merges; rollback steps agreed |
-| 3 | Defined | The team follows the organisation's change process, with routine changes pre-approved through pipeline controls instead of a change board. | Standard (pre-approved) change types; CAB used only for high-risk changes; change records generated by the pipeline |
-| 4 | Quantitatively Managed | The team sets targets for both delivery speed and stability, and uses them to plan and predict releases. | Lead time and deployment frequency targets alongside change fail rate and recovery time; release predictability tracked |
-| 5 | Optimising | The team keeps removing friction from its change process, measures the effect, and shares what it learns. | Approval steps removed with evidence; improved flow over time; changes adopted by other teams |
+| 0 | Not known | How changes are approved and released is not known. | |
+| 1 | Individual know-how | Releases are large and infrequent, and approved case by case. | Big-bang releases; no rollback plan |
+| 2 | Team routine | The team releases in small batches, with agreed approval and rollback steps. | Release checklist; rollback steps agreed |
+| 3 | Shared practice | The team follows the organisation's change process, with routine changes pre-approved. | Standard change types; CAB only for high risk; change records from the pipeline |
+| 4 | Predictable outcomes | Speed and stability targets guide release planning. | DORA targets reviewed; release predictability tracked |
+| 5 | Continuous improvement | The team removes friction from its change process through experiments, and shares the results. | Approval steps removed with evidence; changes adopted elsewhere |
 
 ### Technology
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Builds and deployments are partly manual, so releases are risky and infrequent. | Releases monthly or less often; deploys take a lot of manual work |
-| 2 | Managed | Deployment is scripted and repeatable, and every environment is deployed the same way. | Scripted deployments; infrastructure as code for main environments; rollback is scripted |
-| 3 | Defined | The team uses an agreed CI/CD pipeline and golden path, with automated tests and security scans gating releases. | Pipeline template in use; automated release gates; deployments need no manual steps |
-| 4 | Quantitatively Managed | The team uses advanced techniques such as progressive delivery and feature flags, and shares measured improvements. | Canary or blue-green releases; feature flags; measured improvement over time; practices adopted by other teams |
-| 5 | Optimising | DORA or similar metrics are collected automatically from the pipeline and shown on a dashboard against team targets. | Deployment frequency, lead time, change fail rate, recovery time, and rework rate on a dashboard |
+| 0 | Not known | How deployments happen is not known. | |
+| 1 | Individual know-how | Deployments are manual. | Long manual deploys; monthly or slower releases |
+| 2 | Team routine | Deployment and rollback are scripted, and environments are defined as code. | Scripted deploys; infrastructure as code |
+| 3 | Shared practice | Releases use the shared pipeline or golden path, with no manual steps. | Pipeline template in use; automated release gates |
+| 4 | Predictable outcomes | Delivery metrics are collected automatically from the pipeline against targets. | DORA dashboard against targets |
+| 5 | Continuous improvement | Progressive delivery rolls back on its own, and improvements are contributed back. | Canary with automatic rollback; feature flags; pipeline contributions |
 
 ## Operations and observability
 
 ### People
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Problems in live services are fixed by whoever is around, often the same few people. | No on-call arrangement; the same people are called out every time |
-| 2 | Managed | The team owns its live services, with an agreed on-call rota and clear incident roles. | On-call rota; incident roles (e.g. lead, communications); support contact known |
-| 3 | Defined | The team is trained in the organisation's incident process, or supplies up-to-date runbooks to an incident response team, and carries out blameless post-incident reviews. | Incident training completed; blameless reviews; fair on-call load across the team |
-| 4 | Quantitatively Managed | The team measures on-call load and toil, and acts to keep them within agreed limits. | Pages per shift; toil below about 50% of operational time; well-being survey results |
-| 5 | Optimising | The team reduces toil through engineering, and shares operational learning with other teams. | Falling toil trend; automation contributed back; incident learning sessions for other teams |
+| 0 | Not known | Who supports the live service is not known. | |
+| 1 | Individual know-how | Problems are fixed by whoever is around, often the same few people. | No on-call; the same people are called every time |
+| 2 | Team routine | The team owns its live service, with an on-call rota and incident roles. | On-call rota; incident roles named |
+| 3 | Shared practice | The team is trained in the organisation's incident process, and new joiners join the rota. | Incident training; blameless culture; fair rota coverage |
+| 4 | Predictable outcomes | On-call load and toil are measured and kept within agreed limits. | Pages per shift; toil below about 50%; wellbeing survey |
+| 5 | Continuous improvement | Team members share operational learning and shape the organisation's practice. | Incident learning sessions for other teams |
 
 ### Process
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Incidents are handled ad hoc by whoever notices, and nothing is written down afterwards. | No incident records; no runbooks |
-| 2 | Managed | The team logs incidents, follows basic runbooks, and reviews major incidents. | Incident tickets; runbooks in repo; review notes |
-| 3 | Defined | The team follows the organisation's incident and blameless postmortem process, with SLOs for key user journeys. | Postmortems in the shared template; SLOs defined; problem records for recurring incidents |
-| 4 | Quantitatively Managed | Error budgets and recovery time targets guide decisions on whether to release or stabilise. | Error budget policy applied; recovery time trend against target; postmortem actions completed on time |
-| 5 | Optimising | The team analyses incident trends to remove whole classes of failure, and shares the fixes. | Recurring-incident rate falling; learnings adopted by other teams |
+| 0 | Not known | How incidents are handled is not known. | |
+| 1 | Individual know-how | Incidents are handled ad hoc, and nothing is recorded. | No incident records; no runbooks |
+| 2 | Team routine | Incidents are logged, runbooks are followed, and major incidents are reviewed. | Incident tickets; runbooks in the repo; review notes |
+| 3 | Shared practice | The team follows the organisation's incident and blameless review process, with SLOs for key journeys. | Shared postmortem template; SLOs defined; problem records |
+| 4 | Predictable outcomes | Error budgets and recovery targets guide whether to release or stabilise. | Error budget policy applied; recovery time trend |
+| 5 | Continuous improvement | Incident trend analysis removes whole classes of failure, and the fixes are shared. | Falling repeat-incident rate; fixes adopted elsewhere |
 
 ### Technology
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Monitoring is limited, and the team often hears about problems from users first. | Few or no alerts; issues reported by users before the team notices |
-| 2 | Managed | The team collects logs and metrics for its services and has alerts for the main failures. | Central logging; basic dashboards; alerts routed to on-call |
-| 3 | Defined | The team uses an observability platform, with logs, metrics, and traces, and alerts based on symptoms users see. | Distributed tracing; symptom-based alerts; SLO dashboards for key journeys |
-| 4 | Quantitatively Managed | SLIs and SLOs are measured automatically, and alert quality and detection time are tracked. | Automated SLO reporting; time to detect; ratio of actionable alerts |
-| 5 | Optimising | The team automates diagnosis and recovery where it's safe, and improves its observability from incident evidence. | Automated remediation for known failures; observability gaps closed after incidents; tooling shared with others |
+| 0 | Not known | What monitoring exists is not known. | |
+| 1 | Individual know-how | Monitoring is limited, and users report problems first. | Few or no alerts |
+| 2 | Team routine | Logs and metrics are collected, with alerts for the main failures. | Central logging; alerts routed to on-call |
+| 3 | Shared practice | A shared observability platform provides traces and symptom-based alerts. | Distributed tracing; SLO dashboards |
+| 4 | Predictable outcomes | SLIs, SLOs, alert quality and detection time are measured automatically. | Automated SLO reports; actionable-alert ratio; time to detect |
+| 5 | Continuous improvement | Diagnosis and recovery are automated where safe, and tooling is shared. | Auto-remediation for known failures; tooling reused |
 
 ## Security and resilience
 
 ### People
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Security is seen as someone else's job, and team members have little security training. | No security training; security questions passed to a central team |
-| 2 | Managed | Everyone completes basic security training, and the team has a named security champion, restore processes are dependent upon at least one engineer. | Training records; named security champion; security covered in team discussions |
-| 3 | Defined | The team is trained in the organisation's agreed secure coding standards and incident response practices, and owns its service's security. | Secure coding and threat modelling training; champion network attended; team leads its own security work |
-| 4 | Quantitatively Managed | The team uses evidence from findings and exercises to target its security skills and awareness. | Training linked to recurring vulnerability types; exercise results tracked over time |
-| 5 | Optimising | Team members lead security learning across teams and help shape the organisation's security practice. | Sessions run for other teams; contributions to organisational security guidance |
+| 0 | Not known | Who owns security is not known. | |
+| 1 | Individual know-how | Security is seen as someone else's job. | No security training; questions passed to a central team |
+| 2 | Team routine | Everyone has basic security training, and there is a named champion. | Training records; named security champion |
+| 3 | Shared practice | The team is trained to the organisation's secure coding standard and owns its service's security. | Secure coding and threat modelling training; champion network attended |
+| 4 | Predictable outcomes | Findings and exercise results are used to target security skills. | Training linked to recurring vulnerability types |
+| 5 | Continuous improvement | Team members lead security learning across teams. | Sessions for other teams; contributions to security guidance |
 
 ### Process
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Security and resilience are considered late, often only when an audit or incident forces it. | No threat model; no recovery plan; vulnerabilities fixed only when chased |
-| 2 | Managed | Significant changes are threat modelled, the team fixes vulnerabilities to agreed timescales, and services have documented restore processes. | Threat models in the repo; vulnerability fix timescales; recovery plan with RTO and RPO |
-| 3 | Defined | The team follows the organisation's secure development lifecycle and secure-by-design principles. | CAF contributing outcomes rated for the service; secure development practices (SSDF/SAMM) in use; disaster recovery tested regularly |
-| 4 | Quantitatively Managed | The team tracks vulnerability fix times, CAF outcome gaps, and recovery test results against targets. | Time to fix by severity; CAF outcomes achieved against target profile; restore test success and timing |
-| 5 | Optimising | The team removes whole classes of vulnerability and failure, runs regular exercises, and shares the lessons. | Vulnerability classes eliminated (e.g. memory-safe languages, secure defaults); game days or cyber exercises; lessons shared |
+| 0 | Not known | Security and recovery practice is not known. | |
+| 1 | Individual know-how | Security and resilience are considered late, when an audit or incident forces it. | No threat model; no recovery plan |
+| 2 | Team routine | Significant changes are threat modelled, vulnerabilities are fixed to agreed timescales, and a recovery plan exists. | Threat models in the repo; fix timescales; RTO and RPO set |
+| 3 | Shared practice | The team follows the organisation's secure development lifecycle and tests disaster recovery. | CAF outcomes rated; SSDF or SAMM practices; disaster recovery tests |
+| 4 | Predictable outcomes | Fix times, CAF gaps and recovery test results are tracked against targets. | Time to fix by severity; CAF outcomes against target profile |
+| 5 | Continuous improvement | The team removes whole classes of vulnerability, runs exercises and shares the lessons. | Vulnerability classes eliminated; game days; lessons shared |
 
 ### Technology
 
-| Level | Name | In plain English | Signals |
+| Level | Name | Description | Signals |
 | --- | --- | --- | --- |
-| 1 | Initial | Security checks and backups are manual or missing, and dependencies aren't tracked. | No security scanning; secrets in code or configuration; untested backups |
-| 2 | Managed | The team scans dependencies, keeps secrets out of code, and backs up its data automatically. | Dependency scanning; secrets manager in use; automated backups; MFA on admin access |
-| 3 | Defined | The team integrates security tooling, with code, dependency, and secret scanning in the pipeline. | SAST and secret scanning in CI; secure configuration baselines |
-| 4 | Quantitatively Managed | Security and resilience measures are collected automatically and reported against targets, with SBOMs and provenance tracked for each release.| Vulnerability dashboard; patching and fix-time trends; SBOM per release; SLSA Build Level 2 provenance; automated restore tests with timings |
-| 5 | Optimising | The team hardens its supply chain and resilience through automation and experiments, and shares improvements with others. | SLSA Build Level 3; automated deploy-time policy checks; chaos or failover tests; tooling reused by other teams |
-
-## Architecture and design
-
-[this might be missing the point, should this be on the current architecture the team work on and process for making changes]: #
-
-### People
-
-| Level | Name | In plain English | Signals |
-| --- | --- | --- | --- |
-| 1 | Initial | Design knowledge sits with one or two people, and others rarely understand why the system is shaped the way it is. | Key-person dependency for design questions; no shared diagrams |
-| 2 | Managed | The team has a named owner for design decisions, and everyone takes part in discussing significant changes. | Named design owner; design discussions in team rituals; up-to-date context diagram |
-| 3 | Defined | The team has access to trained design and architecture skills, using consistent principles and patterns. | Architecture training completed; architects engaged as enablers, not gatekeepers; cross-team design forums attended |
-| 4 | Quantitatively Managed | The team uses evidence such as Well-Architected findings and works to ensure lessons learnt inform future decisions. | Skills matrix covers design; design effort targeted at high-risk areas from review data |
-| 5 | Optimising | Team members have a strong understanding of, and confidence in, their project's architecture, and are empowered to make decisions. The team records and learns from experiments with new design approaches and contributes to shared patterns. | Patterns or guidance contributed to the organisation |
-
-### Process
-
-| Level | Name | In plain English | Signals |
-| --- | --- | --- | --- |
-| 1 | Initial | Design decisions are made informally and are not recorded, so the reasons are lost over time. | No decision records; cross-functional needs not written down |
-| 2 | Managed | The team records significant decisions and agrees the requirements that matter for the service. | Architecture decision records (ADRs) in the repo; agreed NFRs (e.g. performance, availability, maintainability) |
-| 3 | Defined | The team follows the organisation's design review process, scaled to risk, and aligns choices with the Technology Code of Practice and Service Standard points 11 and 13. | Design reviews held for significant changes; ADRs in the shared template; reuse of common components justified |
-| 4 | Quantitatively Managed | NFRs have measurable targets, and the team tracks architecture risk items and technical debt to guide design work. | NFR targets with measurements; architecture risk and debt trend; high-risk review items tracked to closure |
-| 5 | Optimising | The team regularly revisits its architecture against outcomes, tries alternative designs safely, and shares what it learns. | Architecture retrospectives; measured results from design experiments; lessons shared across teams |
-
-### Technology
-
-| Level | Name | In plain English | Signals |
-| --- | --- | --- | --- |
-| 1 | Initial | Technology is chosen case by case, and the system is tightly coupled and hard to change safely. | Bespoke components without reason; changes in one area often break another |
-| 2 | Managed | The team keeps current architecture diagrams and an inventory of its components and dependencies. | Diagrams kept with the code; component and dependency inventory; clear service boundaries |
-| 3 | Defined | The service is built on the organisation's shared patterns, with loosely coupled components that can change independently. | Shared platform and golden-path templates in use; APIs between components; open standards used |
-| 4 | Quantitatively Managed | Automated checks and regular Well-Architected reviews measure how the architecture performs against its targets. | Architecture fitness functions in CI; count of high-risk review items over time; cost and performance per component |
-| 5 | Optimising | The architecture evolves through measured experiments, and improvements are contributed back to shared platforms and components. | Results from architecture spikes and trials; contributions to shared platforms or patterns |
+| 0 | Not known | What security tooling and backups exist is not known. | |
+| 1 | Individual know-how | Security checks and backups are manual or missing. | No scanning; secrets in code; untested backups |
+| 2 | Team routine | Dependencies are scanned, secrets are managed, and backups are automated. | Dependency scanning; secrets manager; automated backups; MFA on admin access |
+| 3 | Shared practice | Security scanning and SBOMs are built into the shared pipeline. | SAST and secret scanning in CI; SBOM per release; secure configuration baselines |
+| 4 | Predictable outcomes | Security and recovery measures are collected automatically against targets. | Vulnerability dashboard; SLSA Build Level 2 provenance; automated restore tests with timings |
+| 5 | Continuous improvement | Policy checks and resilience tests run automatically, and tooling is contributed back. | SLSA Build Level 3; deploy-time policy checks; chaos tests; tooling reused |
